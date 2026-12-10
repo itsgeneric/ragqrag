@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAGQRAG: classical and quantum retrieval-augmented generation</title>
+<meta name="description" content="RAGQRAG compares vector, knowledge-graph and quantum retrieval for LLM question answering: the pipelines, the human-rated results, the IBM quantum hardware experiments and the code.">
+<meta name="author" content="Anirudh R">
+<meta property="og:title" content="RAGQRAG: classical and quantum retrieval-augmented generation">
+<meta property="og:description" content="Vector RAG vs knowledge-graph RAG vs plain LLM, and quantum circuits for syntactic ambiguity on a 156-qubit IBM processor.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ragqrag.tech/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/style.css">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="RAGQRAG home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="10" r="3.2"/><circle cx="23" cy="9" r="3.2"/><circle cx="16" cy="23" r="3.2"/><path d="M9 10 23 9M9 10l7 13M23 9l-7 14"/></svg>
+      <span>RAG<b>QRAG</b></span>
+    </a>
+    <nav aria-label="Sections">
+      <ul id="nav">
+        <li><a href="#pipelines">Pipelines</a></li>
+        <li><a href="#app">The app</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#quantum">Quantum</a></li>
+        <li><a href="#papers">Papers</a></li>
+        <li><a href="#code">Code</a></li>
+      </ul>
+    </nav>
+    <div class="top-actions">
+      <a class="gh" href="https://github.com/itsgeneric/ragqrag" aria-label="Source on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/><path class="moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <button class="icon-btn menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <canvas class="hero-bg" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow rise">Research framework · 2024–2026</p>
+      <h1 class="rise" style="--d:.05s">Where does retrieval <em>lose the answer?</em></h1>
+      <p class="lead rise" style="--d:.1s">RAGQRAG puts three ways of answering a question side by side (a plain LLM, vector retrieval and a knowledge graph), all with the same generator. A follow-on study sends the queries that classical retrieval gets structurally wrong to quantum circuits on IBM hardware.</p>
+      <div class="hero-cta rise" style="--d:.15s">
+        <a class="btn primary" href="#pipelines">See how it works</a>
+        <a class="btn" href="#results">Jump to results</a>
+      </div>
+      <div class="notice rise" style="--d:.2s" role="note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <p><strong>Archive edition.</strong> The live query service that used to run here is retired: its MongoDB and Neo4j databases are no longer maintained. This site documents the system, the experiments and the code instead, and everything on it works without a server.</p>
+      </div>
+    </div>
+    <figure class="hero-fig rise" style="--d:.15s" aria-label="Diagram: one query flows through three retrieval lanes into one shared generator">
+      <svg viewBox="0 0 420 340" class="flow" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="g-q" x1="0" x2="1"><stop offset="0" stop-color="var(--a1)"/><stop offset="1" stop-color="var(--a2)"/></linearGradient>
+        </defs>
+        <g class="lanes">
+          <path id="lane1" d="M70 170 C140 170 150 70 220 70 S300 170 336 170"/>
+          <path id="lane2" d="M70 170 L336 170"/>
+          <path id="lane3" d="M70 170 C140 170 150 270 220 270 S300 170 336 170"/>
+        </g>
+        <g class="pulses">
+          <circle r="4" class="p1"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#lane1"/></animateMotion></circle>
+          <circle r="4" class="p2"><animateMotion dur="2.6s" begin=".6s" repeatCount="indefinite"><mpath href="#lane2"/></animateMotion></circle>
+          <circle r="4" class="p3"><animateMotion dur="3.6s" begin="1.1s" repeatCount="indefinite"><mpath href="#lane3"/></animateMotion></circle>
+        </g>
+        <g class="node q"><circle cx="54" cy="170" r="24"/><text x="54" y="175">Query</text></g>
+        <g class="node l1"><rect x="156" y="48" width="128" height="44" rx="12"/><text x="220" y="75">Vector index</text></g>
+        <g class="node l2"><rect x="156" y="148" width="128" height="44" rx="12"/><text x="220" y="175">Plain LLM</text></g>
+        <g class="node l3"><rect x="156" y="248" width="128" height="44" rx="12"/><text x="220" y="275">Knowledge graph</text></g>
+        <g class="node gen"><circle cx="372" cy="170" r="36"/><text x="372" y="167">Shared</text><text x="372" y="181">generator</text></g>
+        <g class="kg-mini">
+          <circle cx="186" cy="316" r="3"/><circle cx="206" cy="326" r="3"/><circle cx="232" cy="314" r="3"/><circle cx="254" cy="326" r="3"/>
+          <path d="M186 316 206 326 232 314 254 326M206 326 254 326"/>
+        </g>
+        <g class="vec-mini">
+          <rect x="182" y="14" width="6" height="16" rx="2"/><rect x="192" y="20" width="6" height="10" rx="2"/><rect x="202" y="10" width="6" height="20" rx="2"/><rect x="212" y="18" width="6" height="12" rx="2"/><rect x="222" y="22" width="6" height="8" rx="2"/><rect x="232" y="12" width="6" height="18" rx="2"/><rect x="242" y="16" width="6" height="14" rx="2"/><rect x="252" y="24" width="6" height="6" rx="2"/>
+        </g>
+      </svg>
+      <figcaption>One query, three retrieval strategies, one shared generator, so differences in the answers come from retrieval alone.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats" aria-label="Key numbers">
+  <div class="wrap stats-grid">
+    <div class="stat" data-reveal><span class="num" data-count="30000" data-suffix="+">30,000+</span><span class="lbl">documents, scraped with robots.txt-compliant crawlers</span></div>
+    <div class="stat" data-reveal><span class="num" data-count="150">150</span><span class="lbl">hand-written evaluation queries, rated by human judges</span></div>
+    <div class="stat" data-reveal><span class="num" data-count="3">3</span><span class="lbl">pipelines sharing one generator</span></div>
+    <div class="stat" data-reveal><span class="num" data-count="156">156</span><span class="lbl">qubits on IBM Heron r2 (<code>ibm_fez</code>)</span></div>
+    <div class="stat" data-reveal><span class="num" data-count="1200" data-sep="1">1,200</span><span class="lbl">synthetic ambiguous queries in 6 classes</span></div>
+  </div>
+</section>
+
+<!-- PIPELINES -->
+<section class="section" id="pipelines">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <p class="eyebrow">01 · Pipelines</p>
+      <h2>Four ways to answer one question</h2>
+      <p class="sec-sub">Pick a pipeline and press play to step through what happens to a query. Each stage names the component that ran it.</p>
+    </header>
+
+    <div class="pipe" data-reveal>
+      <div class="seg" role="tablist" aria-label="Pipeline">
+        <button role="tab" aria-selected="true" data-pipe="plain">Plain LLM</button>
+        <button role="tab" aria-selected="false" data-pipe="vector">Vector RAG</button>
+        <button role="tab" aria-selected="false" data-pipe="kg">Knowledge-graph RAG</button>
+        <button role="tab" aria-selected="false" data-pipe="qrag">QRAG routing</button>
+      </div>
+      <div class="pipe-body">
+        <p class="pipe-blurb" id="pipe-blurb"></p>
+        <ol class="stages" id="stages" aria-live="polite"></ol>
+        <div class="pipe-ctl">
+          <button class="btn small primary" id="pipe-play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Play</span></button>
+          <button class="btn small" id="pipe-prev" type="button" aria-label="Previous stage">←</button>
+          <button class="btn small" id="pipe-next" type="button" aria-label="Next stage">→</button>
+          <span class="pipe-pos" id="pipe-pos"></span>
+        </div>
+        <div class="stage-detail" id="stage-detail" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE APP -->
+<section class="section alt" id="app">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <p class="eyebrow">02 · The app</p>
+      <h2>What the deployed app did</h2>
+      <p class="sec-sub">The project's web app (React and FastAPI, deployed on Azure) let a judge ask a question, see all three pipelines answer it, and rate each answer. This is one session, step by step.</p>
+    </header>
+    <ol class="walk">
+      <li data-reveal>
+        <span class="walk-n">1</span>
+        <h3>Ask</h3>
+        <p>The question is embedded with <code>all-MiniLM-L6-v2</code> (sentence-transformers) and gets a session id.</p>
+      </li>
+      <li data-reveal>
+        <span class="walk-n">2</span>
+        <h3>Retrieve</h3>
+        <p>MongoDB Atlas <code>$vectorSearch</code> returns the top 10 of 100 candidate passages; each can be opened in full.</p>
+      </li>
+      <li data-reveal>
+        <span class="walk-n">3</span>
+        <h3>Build the graph</h3>
+        <p>An extraction LLM (Qwen3-Coder-480B) turns the retrieved passages into entities and relations, written to Neo4j and drawn as an interactive graph.</p>
+      </li>
+      <li data-reveal>
+        <span class="walk-n">4</span>
+        <h3>Compare</h3>
+        <p>The plain LLM, vector RAG and KG-RAG answers appear side by side, each produced by the same generator.</p>
+      </li>
+      <li data-reveal>
+        <span class="walk-n">5</span>
+        <h3>Rate</h3>
+        <p>The judge scores each answer from 1 to 5 for factual accuracy, completeness, coherence and helpfulness; BLEU and ROUGE-L are logged alongside.</p>
+      </li>
+      <li data-reveal>
+        <span class="walk-n">6</span>
+        <h3>Clean up</h3>
+        <p>The session's nodes are deleted from Neo4j, so every query starts from an empty graph.</p>
+      </li>
+    </ol>
+    <p class="aside-note" data-reveal>Built with React 19, TypeScript, Vite, Tailwind, D3 and Recharts on the front end; FastAPI, MongoDB Atlas, Neo4j and Together AI on the back end; GitHub Actions CI/CD to Azure.</p>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section class="section" id="results">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <p class="eyebrow">03 · Results</p>
+      <h2>The knowledge graph came last, and we found out why</h2>
+      <p class="sec-sub">Human judges rated every answer to the 150 queries. The knowledge graph scored lowest on factual accuracy, and the loss traced back to the extraction step: information was dropped while the LLM turned documents into a graph, before retrieval ever ran.</p>
+    </header>
+
+    <div class="results-grid">
+      <figure class="chart-card" data-reveal>
+        <figcaption>
+          <h3>Human-rated factual accuracy</h3>
+          <p>Mean rating out of 5 over 150 queries; same generator for every pipeline.</p>
+        </figcaption>
+        <div class="chart" data-chart='{"max":5,"unit":"","dec":2,"rows":[{"label":"Vector RAG","value":3.83,"s":1},{"label":"Plain LLM","value":3.63,"s":2},{"label":"KG-RAG + recovered entities","value":3.28,"s":3,"note":"second paper"},{"label":"KG-RAG","value":2.59,"s":4}]}'></div>
+        <details class="table-view"><summary>Data table</summary>
+          <table><thead><tr><th scope="col">Pipeline</th><th scope="col">Factual accuracy (/5)</th></tr></thead>
+          <tbody><tr><td>Vector RAG</td><td>3.83</td></tr><tr><td>Plain LLM</td><td>3.63</td></tr><tr><td>KG-RAG + recovered entities</td><td>3.28</td></tr><tr><td>KG-RAG</td><td>2.59</td></tr></tbody></table>
+        </details>
+      </figure>
+
+      <figure class="chart-card" data-reveal>
+        <figcaption>
+          <h3>Recovering what extraction drops</h3>
+          <p>Relative change in human ratings for KG-RAG after recovering undeclared entities, same 150 queries.</p>
+        </figcaption>
+        <div class="chart" data-chart='{"max":40,"unit":"%","prefix":"+","dec":0,"rows":[{"label":"Coherence","value":32,"s":3},{"label":"Factual accuracy","value":26,"s":3,"note":"2.59 → 3.28"},{"label":"Helpfulness","value":25,"s":3},{"label":"Completeness","value":22,"s":3}]}'></div>
+        <details class="table-view"><summary>Data table</summary>
+          <table><thead><tr><th scope="col">Measure</th><th scope="col">Change</th></tr></thead>
+          <tbody><tr><td>Coherence</td><td>+32%</td></tr><tr><td>Factual accuracy (2.59 → 3.28)</td><td>+26%</td></tr><tr><td>Helpfulness</td><td>+25%</td></tr><tr><td>Completeness</td><td>+22%</td></tr></tbody></table>
+        </details>
+      </figure>
+    </div>
+
+    <div class="insights">
+      <article class="insight" data-reveal>
+        <h3>Constructive hallucination</h3>
+        <p>The extraction model kept producing relations to entities it had never declared in its own output. Instead of discarding those relations, the second paper detects the implicitly mentioned entities and adds them to the graph. That closes part of the gap to vector RAG (3.28 vs 3.83), not all of it.</p>
+      </article>
+      <article class="insight" data-reveal>
+        <h3>A warning about metrics</h3>
+        <p>BLEU and ROUGE scored the plain LLM highest, even though the judges ranked it below vector RAG. N-gram overlap is a poor proxy for whether a RAG answer is right.</p>
+      </article>
+      <article class="insight" data-reveal>
+        <h3>Limits</h3>
+        <p>One extraction model and one corpus, so these conclusions are specific to that setting. The first paper also proposed quantum NLP modules for the ambiguity failures it found, which is where the next study begins.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- QUANTUM -->
+<section class="section alt" id="quantum">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <p class="eyebrow">04 · Quantum</p>
+      <h2>The linearity trap</h2>
+      <p class="sec-sub">Some queries fail for a structural reason. When a phrase could attach to either of two words, similarity scoring collapses the competing readings into nearly the same score, so the retriever cannot tell which one the user meant. Choose a class to see examples.</p>
+    </header>
+
+    <div class="amb" data-reveal>
+      <div class="chips" role="tablist" aria-label="Ambiguity class" id="amb-chips"></div>
+      <div class="amb-card" id="amb-card" aria-live="polite"></div>
+      <p class="fine">Examples are taken from the 150-sentence sample published in this repository; the study itself used 1,200 synthetic queries across the same six classes.</p>
+    </div>
+
+    <div class="q-grid">
+      <div class="q-method" data-reveal>
+        <h3>Method</h3>
+        <dl class="defs">
+          <div><dt>Routing</dt><dd>A part-of-speech controller sends only ambiguous queries to the quantum path; everything else stays classical.</dd></div>
+          <div><dt>Circuits</dt><dd>DisCoCat-style compositional circuits: words are encoded with parameterised R<sub>y</sub> rotations, and CZ gates entangle qubits along dependency pairs, so the circuit mirrors the parse.</dd></div>
+          <div><dt>Hardware</dt><dd>IBM Heron r2, 156 qubits (<code>ibm_fez</code>), through Qiskit Runtime SamplerV2; COBYLA optimiser (up to 50 iterations), 1,824 shots.</dd></div>
+          <div><dt>Mitigation</dt><dd>TREX readout mitigation; zero-noise extrapolation (ZNE) to estimate the ideal accuracy.</dd></div>
+        </dl>
+      </div>
+
+      <figure class="chart-card circuit-card" data-reveal>
+        <figcaption>
+          <h3>Try the ablation</h3>
+          <p>A schematic 4-qubit circuit. Remove the entangling CZ gates and see what happened to accuracy on hardware.</p>
+        </figcaption>
+        <svg class="circuit" id="circuit" viewBox="0 0 440 210" role="img" aria-labelledby="circ-t">
+          <title id="circ-t">Four qubit wires with Ry rotation gates, CZ entangling gates between dependency pairs, and measurements</title>
+          <g class="wires"><path d="M40 40H410M40 85H410M40 130H410M40 175H410"/></g>
+          <g class="qlabels"><text x="12" y="44">q₀</text><text x="12" y="89">q₁</text><text x="12" y="134">q₂</text><text x="12" y="179">q₃</text></g>
+          <g class="ry"><rect x="62" y="26" width="40" height="28" rx="6"/><rect x="62" y="71" width="40" height="28" rx="6"/><rect x="62" y="116" width="40" height="28" rx="6"/><rect x="62" y="161" width="40" height="28" rx="6"/>
+            <text x="82" y="45">Ry</text><text x="82" y="90">Ry</text><text x="82" y="135">Ry</text><text x="82" y="180">Ry</text></g>
+          <g class="cz" id="cz">
+            <path d="M150 40V85"/><circle cx="150" cy="40" r="5"/><circle cx="150" cy="85" r="5"/>
+            <path d="M200 85V130"/><circle cx="200" cy="85" r="5"/><circle cx="200" cy="130" r="5"/>
+            <path d="M250 130V175"/><circle cx="250" cy="130" r="5"/><circle cx="250" cy="175" r="5"/>
+          </g>
+          <g class="ry ry2"><rect x="286" y="26" width="40" height="28" rx="6"/><rect x="286" y="71" width="40" height="28" rx="6"/><rect x="286" y="116" width="40" height="28" rx="6"/><rect x="286" y="161" width="40" height="28" rx="6"/>
+            <text x="306" y="45">Ry</text><text x="306" y="90">Ry</text><text x="306" y="135">Ry</text><text x="306" y="180">Ry</text></g>
+          <g class="meas"><rect x="354" y="26" width="34" height="28" rx="6"/><rect x="354" y="71" width="34" height="28" rx="6"/><rect x="354" y="116" width="34" height="28" rx="6"/><rect x="354" y="161" width="34" height="28" rx="6"/>
+            <path d="M360 48a11 11 0 0 1 22 0M371 48l7-12M360 93a11 11 0 0 1 22 0M371 93l7-12M360 138a11 11 0 0 1 22 0M371 138l7-12M360 183a11 11 0 0 1 22 0M371 183l7-12"/></g>
+          <g class="qpulse"><circle r="3.5" cx="40" cy="40"/><circle r="3.5" cx="40" cy="85"/><circle r="3.5" cx="40" cy="130"/><circle r="3.5" cx="40" cy="175"/></g>
+        </svg>
+        <div class="ablate">
+          <label class="switch"><input type="checkbox" id="ablate"><span class="track" aria-hidden="true"></span><span>Remove CZ entanglement</span></label>
+          <div class="meter" aria-live="polite">
+            <div class="meter-bar"><span id="meter-fill" style="width:76.67%"></span></div>
+            <p><strong id="meter-val">76.67%</strong> <span id="meter-lbl">top-1 accuracy on hardware, with entanglement</span></p>
+          </div>
+        </div>
+      </figure>
+    </div>
+
+    <div class="results-grid">
+      <figure class="chart-card" data-reveal>
+        <figcaption>
+          <h3>Top-1 disambiguation accuracy</h3>
+          <p>1,200 synthetic ambiguous queries in six ambiguity classes.</p>
+        </figcaption>
+        <div class="chart" data-chart='{"max":100,"unit":"%","dec":2,"rows":[{"label":"QRAG on IBM hardware (TREX)","value":76.67,"s":1},{"label":"spaCy dependency parse","value":49.75,"s":2},{"label":"BGE-Reranker-v2.5","value":44.67,"s":2},{"label":"QRAG without CZ (ablation)","value":38.2,"s":4}]}'></div>
+        <details class="table-view"><summary>Data table</summary>
+          <table><thead><tr><th scope="col">System</th><th scope="col">Top-1 accuracy</th></tr></thead>
+          <tbody><tr><td>QRAG on IBM hardware (with TREX)</td><td>76.67%</td></tr><tr><td>spaCy dependency parse</td><td>49.75%</td></tr><tr><td>BGE-Reranker-v2.5 (cross-encoder)</td><td>44.67%</td></tr><tr><td>QRAG without CZ entanglement (ablation)</td><td>38.20%</td></tr></tbody></table>
+        </details>
+      </figure>
+
+      <div class="chart-card mitig" data-reveal>
+        <h3>Noise, measured</h3>
+        <div class="mit-row"><span class="mit-num">74.17%</span><span>raw hardware accuracy</span></div>
+        <div class="mit-row"><span class="mit-num">+2.5 pts</span><span>from TREX readout mitigation</span></div>
+        <div class="mit-row"><span class="mit-num">78.5%</span><span>ideal accuracy estimated by ZNE</span></div>
+        <p class="fine">With the CZ gates removed, accuracy falls to 38.2%, below both classical baselines: the entanglement is doing the work.</p>
+      </div>
+    </div>
+
+    <div class="chip-map" data-reveal>
+      <div class="chip-copy">
+        <h3>Making hardware time affordable</h3>
+        <p>Shared quantum hardware time became the bottleneck. The circuits are small (3 to 6 qubits), so a disjoint sub-topology mapping places up to <strong>12 independent circuits</strong> on separate regions of the 156-qubit chip and runs them in parallel. Amortised hardware time: <strong>26.62 s per query</strong>.</p>
+        <button class="btn small" id="chip-run" type="button">Run a batch</button>
+      </div>
+      <div class="chip-vis" aria-label="Schematic of a quantum chip with twelve separate regions lighting up in parallel">
+        <svg id="chip" viewBox="0 0 360 220" role="img"><title>Schematic: twelve circuits placed on disjoint regions of one chip</title></svg>
+        <p class="fine">Schematic, not the real coupling map.</p>
+      </div>
+    </div>
+
+    <div class="insights two">
+      <article class="insight" data-reveal>
+        <h3>Limitations</h3>
+        <p>The queries are synthetic, built to isolate six ambiguity classes, and the circuits model local dependencies only. Circuits this small can also be simulated classically; where that stops being tractable is an open question.</p>
+      </article>
+      <article class="insight" data-reveal>
+        <h3>My part</h3>
+        <p>This was a multi-institution study. I implemented the quantum circuits, ran the experiments on IBM hardware, analysed the results and devised the parallel circuit mapping.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- PAPERS -->
+<section class="section" id="papers">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <p class="eyebrow">05 · Papers</p>
+      <h2>Publications from this project</h2>
+    </header>
+    <ol class="papers">
+      <li class="paper" data-reveal>
+        <span class="badge">IEEE · IITCEE 2026</span>
+        <h3>Classical RAG for Semantic Search &amp; Quantum Modules for Research Evaluation</h3>
+        <p class="authors"><b>Anirudh R</b>, Aman Fayazahmed Soudagar, Swetha M D</p>
+        <p class="venue">2026 International Conference on Intelligent and Innovative Technologies in Computing, Electrical and Electronics (IITCEE), IEEE</p>
+        <a class="link" href="https://doi.org/10.1109/IITCEE67948.2026.11394480">doi:10.1109/IITCEE67948.2026.11394480 ↗</a>
+      </li>
+      <li class="paper" data-reveal>
+        <span class="badge">IEEE · CICN 2025</span>
+        <h3>LLM Hallucinations for RAG and KG Enhancement</h3>
+        <p class="authors"><b>Anirudh R</b>, Aman Fayazahmed Soudagar, Chayadevi M L</p>
+        <p class="venue">2025 IEEE 17th International Conference on Computational Intelligence and Communication Networks (CICN)</p>
+        <a class="link" href="https://doi.org/10.1109/CICN67655.2025.11368193">doi:10.1109/CICN67655.2025.11368193 ↗</a>
+      </li>
+      <li class="paper" data-reveal>
+        <span class="badge muted">Submitted</span>
+        <h3>Resolving the Linearity Trap in Agentic RAG: A Hybrid Quantum Tensor Network for Syntactic Disambiguation</h3>
+        <p class="authors">Rajeshwari M R, Swetha M D, Madhura K, Arun Kumar G Hiremath, <b>Anirudh R</b>, Aman Fayazahmed Soudagar</p>
+        <p class="venue">Submitted for journal publication.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- CODE -->
+<section class="section alt" id="code">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <p class="eyebrow">06 · Code</p>
+      <h2>Run it yourself</h2>
+      <p class="sec-sub">Everything is open source. The live service is retired, but the app runs locally with your own databases and API key.</p>
+    </header>
+    <div class="code-grid">
+      <a class="repo" href="https://github.com/itsgeneric/ragqrag" data-reveal>
+        <span class="repo-name">ragqrag</span>
+        <span class="repo-desc">The web app: React front end, FastAPI back end, and this site.</span>
+        <span class="tags"><i>TypeScript</i><i>Python</i><i>FastAPI</i></span>
+      </a>
+      <a class="repo" href="https://github.com/itsgeneric/Classical-RAG-for-Semantic-Search-and-Quantum-Modules-for-Research-Evaluation" data-reveal>
+        <span class="repo-name">Classical-RAG-for-Semantic-Search…</span>
+        <span class="repo-desc">Code for the first paper: the three pipelines and the evaluation.</span>
+        <span class="tags"><i>Python</i><i>MongoDB</i><i>Neo4j</i></span>
+      </a>
+      <a class="repo" href="https://github.com/itsgeneric/Hybrid-Quantum-Classical-RAG" data-reveal>
+        <span class="repo-name">Hybrid-Quantum-Classical-RAG</span>
+        <span class="repo-desc">Notebooks for the quantum study: circuits, hardware runs, analysis.</span>
+        <span class="tags"><i>Qiskit</i><i>Jupyter</i></span>
+      </a>
+      <a class="repo" href="https://github.com/itsgeneric/Ethical-RAG-Scrapers" data-reveal>
+        <span class="repo-name">Ethical-RAG-Scrapers</span>
+        <span class="repo-desc">The robots.txt-compliant scrapers that built the 30,000-document corpus.</span>
+        <span class="tags"><i>Python</i><i>Scraping</i></span>
+      </a>
+    </div>
+    <div class="term" data-reveal>
+      <div class="term-bar"><span></span><span></span><span></span><b>local setup</b><button class="copy" type="button" data-copy="term-code">Copy</button></div>
+<pre id="term-code"><code><span class="c"># back end: needs MongoDB Atlas (vector index), Neo4j and a Together AI key</span>
+git clone https://github.com/itsgeneric/ragqrag && cd ragqrag/ragqrag-backend
+pip install -r requirements.txt
+export MONGO_URI=… MONGO_DB=… MONGO_COLLECTION=…
+export NEO4J_URI=… NEO4J_USERNAME=… NEO4J_PASSWORD=… TOGETHER_API_KEY=…
+uvicorn app:app --port 8000
+
+<span class="c"># front end</span>
+cd ../ragqrag-frontend && npm install
+VITE_API_BASE_URL=http://localhost:8000 npm run dev</code></pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>RAGQRAG by <a href="https://anirudhr.me">Anirudh R</a>. More projects at <a href="https://anirudhr.tech">anirudhr.tech</a>.</p>
+    <p class="fine">Archive edition, December 2026. No cookies, no tracking.</p>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="/assets/js/main.js" defer></script>
+</body>
+</html>
