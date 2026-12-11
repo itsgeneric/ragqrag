@@ -254,18 +254,19 @@
         <dl class="defs">
           <div><dt>Routing</dt><dd>A part-of-speech controller sends only ambiguous queries to the quantum path; everything else stays classical.</dd></div>
           <div><dt>Circuits</dt><dd>DisCoCat-style compositional circuits: words are encoded with parameterised R<sub>y</sub> rotations, and CZ gates entangle qubits along dependency pairs, so the circuit mirrors the parse.</dd></div>
-          <div><dt>Hardware</dt><dd>IBM Heron r2, 156 qubits (<code>ibm_fez</code>), through Qiskit Runtime SamplerV2; COBYLA optimiser (up to 50 iterations), 1,824 shots.</dd></div>
-          <div><dt>Mitigation</dt><dd>TREX readout mitigation; zero-noise extrapolation (ZNE) to estimate the ideal accuracy.</dd></div>
+          <div><dt>Hardware</dt><dd>IBM Heron r2, 156 qubits (<code>ibm_fez</code>), through Qiskit Runtime; parameters set per sentence with COBYLA.</dd></div>
+          <div><dt>Mitigation</dt><dd>TREX readout mitigation, and zero-noise extrapolation (ZNE) by gate folding.</dd></div>
+          <div><dt>Audit</dt><dd>In this circuit the CZ gates come right before a measurement in the Z basis. CZ is diagonal in that basis, so it cannot change any measured probability, and the quantum model never saw the two candidate readings. Its accuracy figures were therefore withdrawn (<a href="https://github.com/itsgeneric/Hybrid-Quantum-Classical-RAG/blob/qrag/WITHDRAWN.md">details</a>).</dd></div>
         </dl>
       </div>
 
       <figure class="chart-card circuit-card" data-reveal>
         <figcaption>
           <h3>Try the ablation</h3>
-          <p>A schematic 4-qubit circuit. Remove the entangling CZ gates and see what happened to accuracy on hardware.</p>
+          <p>The circuit as it was run: R<sub>y</sub> rotations, CZ gates along dependency pairs, then measurement. Remove the CZ gates to see what happened on hardware.</p>
         </figcaption>
         <svg class="circuit" id="circuit" viewBox="0 0 440 210" role="img" aria-labelledby="circ-t">
-          <title id="circ-t">Four qubit wires with Ry rotation gates, CZ entangling gates between dependency pairs, and measurements</title>
+          <title id="circ-t">Four qubit wires with Ry rotation gates, then CZ gates between dependency pairs, then measurements</title>
           <g class="wires"><path d="M40 40H410M40 85H410M40 130H410M40 175H410"/></g>
           <g class="qlabels"><text x="12" y="44">q₀</text><text x="12" y="89">q₁</text><text x="12" y="134">q₂</text><text x="12" y="179">q₃</text></g>
           <g class="ry"><rect x="62" y="26" width="40" height="28" rx="6"/><rect x="62" y="71" width="40" height="28" rx="6"/><rect x="62" y="116" width="40" height="28" rx="6"/><rect x="62" y="161" width="40" height="28" rx="6"/>
@@ -275,17 +276,15 @@
             <path d="M200 85V130"/><circle cx="200" cy="85" r="5"/><circle cx="200" cy="130" r="5"/>
             <path d="M250 130V175"/><circle cx="250" cy="130" r="5"/><circle cx="250" cy="175" r="5"/>
           </g>
-          <g class="ry ry2"><rect x="286" y="26" width="40" height="28" rx="6"/><rect x="286" y="71" width="40" height="28" rx="6"/><rect x="286" y="116" width="40" height="28" rx="6"/><rect x="286" y="161" width="40" height="28" rx="6"/>
-            <text x="306" y="45">Ry</text><text x="306" y="90">Ry</text><text x="306" y="135">Ry</text><text x="306" y="180">Ry</text></g>
-          <g class="meas"><rect x="354" y="26" width="34" height="28" rx="6"/><rect x="354" y="71" width="34" height="28" rx="6"/><rect x="354" y="116" width="34" height="28" rx="6"/><rect x="354" y="161" width="34" height="28" rx="6"/>
+                    <g class="meas"><rect x="354" y="26" width="34" height="28" rx="6"/><rect x="354" y="71" width="34" height="28" rx="6"/><rect x="354" y="116" width="34" height="28" rx="6"/><rect x="354" y="161" width="34" height="28" rx="6"/>
             <path d="M360 48a11 11 0 0 1 22 0M371 48l7-12M360 93a11 11 0 0 1 22 0M371 93l7-12M360 138a11 11 0 0 1 22 0M371 138l7-12M360 183a11 11 0 0 1 22 0M371 183l7-12"/></g>
           <g class="qpulse"><circle r="3.5" cx="40" cy="40"/><circle r="3.5" cx="40" cy="85"/><circle r="3.5" cx="40" cy="130"/><circle r="3.5" cx="40" cy="175"/></g>
         </svg>
         <div class="ablate">
           <label class="switch"><input type="checkbox" id="ablate"><span class="track" aria-hidden="true"></span><span>Remove CZ entanglement</span></label>
           <div class="meter" aria-live="polite">
-            <div class="meter-bar"><span id="meter-fill" style="width:76.67%"></span></div>
-            <p><strong id="meter-val">76.67%</strong> <span id="meter-lbl">top-1 accuracy on hardware, with entanglement</span></p>
+            <div class="meter-bar"><span id="meter-fill" style="width:97.9%"></span></div>
+            <p><strong id="meter-val">0.979</strong> <span id="meter-lbl">mean |⟨Z⟩| with CZ, 150 circuits on ibm_fez</span></p>
           </div>
         </div>
       </figure>
@@ -294,33 +293,33 @@
     <div class="results-grid">
       <figure class="chart-card" data-reveal>
         <figcaption>
-          <h3>Top-1 disambiguation accuracy</h3>
-          <p>1,200 synthetic ambiguous queries in six ambiguity classes.</p>
+          <h3>Classical baselines, re-run on the original data</h3>
+          <p>1,200 synthetic ambiguous queries in six classes, two candidate answers each, so chance is 50%.</p>
         </figcaption>
-        <div class="chart" data-chart='{"max":100,"unit":"%","dec":2,"rows":[{"label":"QRAG on IBM hardware (TREX)","value":76.67,"s":1},{"label":"spaCy dependency parse","value":49.75,"s":2},{"label":"BGE-Reranker-v2.5","value":44.67,"s":2},{"label":"QRAG without CZ (ablation)","value":38.2,"s":4}]}'></div>
+        <div class="chart" data-chart='{"max":100,"unit":"%","dec":1,"rows":[{"label":"spaCy heuristic, question only","value":47.5,"s":2},{"label":"spaCy word-overlap heuristic","value":29.67,"s":2},{"label":"bge-reranker-v2-m3","value":20.25,"s":2}]}'></div>
         <details class="table-view"><summary>Data table</summary>
-          <table><thead><tr><th scope="col">System</th><th scope="col">Top-1 accuracy</th></tr></thead>
-          <tbody><tr><td>QRAG on IBM hardware (with TREX)</td><td>76.67%</td></tr><tr><td>spaCy dependency parse</td><td>49.75%</td></tr><tr><td>BGE-Reranker-v2.5 (cross-encoder)</td><td>44.67%</td></tr><tr><td>QRAG without CZ entanglement (ablation)</td><td>38.20%</td></tr></tbody></table>
+          <table><thead><tr><th scope="col">Baseline</th><th scope="col">Picked the labelled answer</th></tr></thead>
+          <tbody><tr><td>spaCy word-overlap heuristic, given only the question</td><td>47.5%</td></tr><tr><td>spaCy word-overlap heuristic, given the sentence</td><td>29.7%</td></tr><tr><td>bge-reranker-v2-m3 (scores the question against each answer; never sees the sentence)</td><td>20.3%</td></tr></tbody></table>
         </details>
+        <p class="fine">Both baselines fall far below chance on the classes built to mislead them. The heuristic does better without the sentence than with it, because the sentences were written so that their words overlap the wrong answer.</p>
       </figure>
 
       <div class="chart-card mitig" data-reveal>
         <h3>Noise, measured</h3>
-        <div class="mit-row"><span class="mit-num">74.17%</span><span>raw hardware accuracy</span></div>
-        <div class="mit-row"><span class="mit-num">+2.5 pts</span><span>from TREX readout mitigation</span></div>
-        <div class="mit-row"><span class="mit-num">78.5%</span><span>ideal accuracy estimated by ZNE</span></div>
-        <p class="fine">With the CZ gates removed, accuracy falls to 38.2%, below both classical baselines: the entanglement is doing the work.</p>
+        <div class="mit-row"><span class="mit-num">0.961 → 0.987</span><span>mean |⟨Z⟩| with TREX readout mitigation (150 circuits, 147 improved)</span></div>
+        <div class="mit-row"><span class="mit-num">0.959 · 0.941 · 0.925</span><span>mean |⟨Z⟩| at 1×, 3× and 5× folded noise; extrapolated to zero noise: 0.967</span></div>
+        <p class="fine">These measure how strong the signal is, not whether the reading is correct.</p>
       </div>
     </div>
 
     <div class="chip-map" data-reveal>
       <div class="chip-copy">
         <h3>Making hardware time affordable</h3>
-        <p>Shared quantum hardware time became the bottleneck. The circuits are small (3 to 6 qubits), so a disjoint sub-topology mapping places up to <strong>12 independent circuits</strong> on separate regions of the 156-qubit chip and runs them in parallel. Amortised hardware time: <strong>26.62 s per query</strong>.</p>
+        <p>Waiting in the shared queue cost far more time than running the circuits. The circuits are small (3 to 6 qubits), so five of them were placed on separate regions of the 156-qubit chip and sent as <strong>one job</strong>: one 129 s queue wait plus 4 s of QPU time, or <strong>26.6 s per circuit</strong>. Inside the job the circuits ran one after another, not simultaneously.</p>
         <button class="btn small" id="chip-run" type="button">Run a batch</button>
       </div>
-      <div class="chip-vis" aria-label="Schematic of a quantum chip with twelve separate regions lighting up in parallel">
-        <svg id="chip" viewBox="0 0 360 220" role="img"><title>Schematic: twelve circuits placed on disjoint regions of one chip</title></svg>
+      <div class="chip-vis" aria-label="Schematic of a quantum chip with five separate regions used by one batched job">
+        <svg id="chip" viewBox="0 0 360 220" role="img"><title>Schematic: five circuits placed on disjoint regions of one chip</title></svg>
         <p class="fine">Schematic, not the real coupling map.</p>
       </div>
     </div>
@@ -328,11 +327,11 @@
     <div class="insights two">
       <article class="insight" data-reveal>
         <h3>Limitations</h3>
-        <p>The queries are synthetic, built to isolate six ambiguity classes, and the circuits model local dependencies only. Circuits this small can also be simulated classically; where that stops being tractable is an open question.</p>
+        <p>The queries are synthetic, built to isolate six ambiguity classes. The circuits as run could not test the question: entanglement had no effect on the output, and the model never saw the candidate readings. A real test needs a rotation layer after the CZ gates, a model that sees both readings, and a held-out test set.</p>
       </article>
       <article class="insight" data-reveal>
         <h3>My part</h3>
-        <p>This was a multi-institution study. I implemented the quantum circuits, ran the experiments on IBM hardware, analysed the results and devised the parallel circuit mapping.</p>
+        <p>This was a multi-institution study. I implemented the quantum circuits, ran the experiments on IBM hardware and analysed the results, and later audited the pipeline and withdrew the accuracy figures it had produced.</p>
       </article>
     </div>
   </div>

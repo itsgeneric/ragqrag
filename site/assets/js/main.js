@@ -124,9 +124,9 @@
       stages: [Q,
         { k: "Route", t: "Ambiguity controller", c: "part-of-speech rules", d: "A part-of-speech-based controller flags queries with competing syntactic readings. Everything else stays on the classical path." },
         { k: "Compile", t: "DisCoCat-style circuit", c: "Ry encoding + CZ", q: true, d: "Words become parameterised Ry rotations; CZ gates entangle qubits along dependency pairs, so the circuit mirrors the parse. Circuits are small: 3 to 6 qubits." },
-        { k: "Execute", t: "IBM quantum hardware", c: "Heron r2 · ibm_fez · 1,824 shots", q: true, d: "Circuits run through Qiskit Runtime SamplerV2 on the 156-qubit IBM Heron r2 processor, with parameters trained by COBYLA (up to 50 iterations). Up to 12 circuits share the chip in parallel." },
-        { k: "Mitigate", t: "Measure & correct", c: "TREX", q: true, d: "TREX readout mitigation corrects measurement errors (+2.5 points); zero-noise extrapolation estimates the noise-free accuracy (78.5%)." },
-        { k: "Select", t: "Choose the reading", c: "76.67% top-1", d: "The most probable reading decides which context is routed to the generator. On 1,200 synthetic ambiguous queries, top-1 accuracy was 76.67%, against 49.75% for spaCy and 44.67% for BGE-Reranker-v2.5." },
+        { k: "Execute", t: "IBM quantum hardware", c: "Heron r2 · ibm_fez", q: true, d: "Circuits run through Qiskit Runtime on the 156-qubit IBM Heron r2 processor, with each sentence's parameters set by COBYLA. Small circuits can be placed on separate regions of the chip and sent as one job." },
+        { k: "Mitigate", t: "Measure & correct", c: "TREX", q: true, d: "TREX readout mitigation raised the mean |⟨Z⟩| from 0.961 to 0.987 over 150 circuits; zero-noise extrapolation by gate folding was also measured." },
+        { k: "Select", t: "Choose the reading", c: "withdrawn", d: "The design: the more probable outcome picks the context sent to the generator. An audit found that the CZ gates could not affect the outcome and that the circuit never saw the candidate readings, so the reported accuracies were withdrawn. A corrected design is the next step." },
         GEN, ANS]
     }
   };
@@ -232,17 +232,17 @@
     let anim = 0;
     const tween = (from, to) => {
       cancelAnimationFrame(anim);
-      if (reduce) { val.textContent = to.toFixed(2) + "%"; return; }
+      if (reduce) { val.textContent = to.toFixed(3); return; }
       const t0 = performance.now();
-      const step = (t) => { const p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3); val.textContent = (from + (to - from) * e).toFixed(2) + "%"; if (p < 1) anim = requestAnimationFrame(step); };
+      const step = (t) => { const p = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - p, 3); val.textContent = (from + (to - from) * e).toFixed(3); if (p < 1) anim = requestAnimationFrame(step); };
       anim = requestAnimationFrame(step);
     };
     cb.addEventListener("change", () => {
       const off = cb.checked;
       circ.classList.toggle("ablated", off); meter.classList.toggle("bad", off);
-      fill.style.width = off ? "38.2%" : "76.67%";
-      tween(off ? 76.67 : 38.2, off ? 38.2 : 76.67);
-      lbl.textContent = off ? "without CZ: below both classical baselines (49.75%, 44.67%)" : "top-1 accuracy on hardware, with entanglement";
+      fill.style.width = off ? "99.4%" : "97.9%";
+      tween(off ? 0.979 : 0.994, off ? 0.994 : 0.979);
+      lbl.textContent = off ? "mean |⟨Z⟩| without CZ: every outcome unchanged (150/150), as theory predicts" : "mean |⟨Z⟩| with CZ, 150 circuits on ibm_fez";
     });
   })();
 
@@ -279,8 +279,8 @@
     const run = () => {
       if (busy) return; busy = true;
       cells.forEach((c) => { c.el.classList.remove("on"); c.el.style.fill = ""; });
-      groups.forEach((g, i) => setTimeout(() => g.forEach((c) => { c.el.classList.add("on"); c.el.style.fill = `var(${palette[i % palette.length]})`; }), reduce ? 0 : i * 110));
-      setTimeout(() => { busy = false; }, reduce ? 0 : groups.length * 110 + 300);
+      groups.slice(0, 5).forEach((g, i) => setTimeout(() => g.forEach((c) => { c.el.classList.add("on"); c.el.style.fill = `var(${palette[i % palette.length]})`; }), reduce ? 0 : i * 110));
+      setTimeout(() => { busy = false; }, reduce ? 0 : 5 * 110 + 300);
     };
     $("#chip-run").addEventListener("click", run);
     if (reduce) run();
