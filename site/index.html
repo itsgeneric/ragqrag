@@ -293,15 +293,15 @@
     <div class="results-grid">
       <figure class="chart-card" data-reveal>
         <figcaption>
-          <h3>Classical baselines, re-run on the original data</h3>
+          <h3>Classical baselines on the original data</h3>
           <p>1,200 synthetic ambiguous queries in six classes, two candidate answers each, so chance is 50%.</p>
         </figcaption>
-        <div class="chart" data-chart='{"max":100,"unit":"%","dec":1,"rows":[{"label":"spaCy heuristic, question only","value":47.5,"s":2},{"label":"spaCy word-overlap heuristic","value":29.67,"s":2},{"label":"bge-reranker-v2-m3","value":20.25,"s":2}]}'></div>
+        <div class="chart" data-chart='{"max":100,"unit":"%","dec":1,"rows":[{"label":"Dependency-parse selector","value":71.9,"s":1},{"label":"Echo detector","value":68.6,"s":1},{"label":"spaCy heuristic, question only","value":47.5,"s":2},{"label":"spaCy word-overlap heuristic","value":29.67,"s":2},{"label":"bge-reranker-v2-m3","value":20.25,"s":2}]}'></div>
         <details class="table-view"><summary>Data table</summary>
           <table><thead><tr><th scope="col">Baseline</th><th scope="col">Picked the labelled answer</th></tr></thead>
-          <tbody><tr><td>spaCy word-overlap heuristic, given only the question</td><td>47.5%</td></tr><tr><td>spaCy word-overlap heuristic, given the sentence</td><td>29.7%</td></tr><tr><td>bge-reranker-v2-m3 (scores the question against each answer; never sees the sentence)</td><td>20.3%</td></tr></tbody></table>
+          <tbody><tr><td>Dependency-parse selector (reads the parse directly; ties scored 0.5)</td><td>71.9%</td></tr><tr><td>Echo detector (rejects the answer that repeats a question word; ties scored 0.5)</td><td>68.6%</td></tr><tr><td>spaCy word-overlap heuristic, given only the question</td><td>47.5%</td></tr><tr><td>spaCy word-overlap heuristic, given the sentence</td><td>29.7%</td></tr><tr><td>bge-reranker-v2-m3 (scores the question against each answer; never sees the sentence)</td><td>20.3%</td></tr></tbody></table>
         </details>
-        <p class="fine">Both baselines fall far below chance on the classes built to mislead them. The heuristic does better without the sentence than with it, because the sentences were written so that their words overlap the wrong answer.</p>
+        <p class="fine">The similarity-based baselines fall far below chance on the classes built to mislead them. Methods that read structure do much better: the parse selector reaches 71.9%, and the repetition rule solves the lexical-echo class (McNemar p &lt; 10<sup>−69</sup> against both original baselines).</p>
       </figure>
 
       <div class="chart-card mitig" data-reveal>
