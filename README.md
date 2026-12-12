@@ -2,8 +2,10 @@
 
 Welcome to the repository for **RAGQRAG**, a research framework integrating Classical Retrieval-Augmented Generation (RAG) with Quantum Modules for advanced semantic search and evaluation.
 
-## 🌐 ragqrag.tech (archive edition)
-The live query service has been retired: its MongoDB and Neo4j databases are no longer maintained. The static site in [`site/`](site/) documents the system instead, with no server needed. It covers:
+**Live site: [ragqrag.anirudhr.tech](https://ragqrag.anirudhr.tech)** · More demos at [anirudhr.tech](https://anirudhr.tech) · Research and CV at [anirudhr.me](https://anirudhr.me)
+
+## 🌐 The site (archive edition)
+The live query service has been retired: its MongoDB and Neo4j databases are no longer maintained. The static site in [`site/`](site/), live at [ragqrag.anirudhr.tech](https://ragqrag.anirudhr.tech), documents the system instead. It covers:
 - an interactive walkthrough of the plain-LLM, vector, knowledge-graph and QRAG pipelines;
 - what the deployed app did, step by step;
 - the human-rated results of the two published papers;

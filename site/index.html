@@ -14,10 +14,30 @@
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/style.css">
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style id="netbar-css">
+.netbar{position:relative;z-index:60;display:flex;align-items:center;gap:14px;height:34px;padding:0 16px;background:#0b0d13;color:#c9cede;font:500 12.5px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;border-bottom:1px solid #1d2130;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.netbar::-webkit-scrollbar{display:none}
+.netbar a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:7px;height:100%;transition:color .15s}
+.netbar a:hover{color:#fff}
+.netbar .nb-me{font-weight:650;color:#fff}
+.netbar .nb-mark{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#1b5fc4,#6d4bd8);color:#fff;font:700 9.5px/1 Inter,sans-serif;letter-spacing:.02em}
+.netbar .nb-sep{width:1px;height:14px;background:#2a2f40;flex:none}
+.netbar .nb-links{display:flex;align-items:center;gap:4px;height:100%}
+.netbar .nb-links a{padding:0 9px;border-radius:7px;height:24px}
+.netbar .nb-links a:hover{background:#171b27}
+.netbar .nb-links a[aria-current=page]{background:#1a2033;color:#fff;box-shadow:inset 0 0 0 1px #2c3550}
+.netbar .nb-links a[aria-current=page]::before{content:"";width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+.netbar .nb-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.netbar .nb-code{padding:0 10px;height:22px;border:1px solid #2a2f40;border-radius:7px}
+.netbar .nb-code:hover{border-color:#4a5372}
+@media (max-width:640px){.netbar .nb-right .nb-cv{display:none}.netbar{gap:10px;padding:0 12px}}
+@media print{.netbar{display:none}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
+<nav class="netbar" id="netbar" aria-label="Anirudh R: sites"><a class="nb-me" href="https://anirudhr.me" title="Research, publications and CV"><span class="nb-mark" aria-hidden="true">AR</span>Anirudh R</a><span class="nb-sep" aria-hidden="true"></span><span class="nb-links"><a href="https://anirudhr.tech">Projects</a><a href="https://ragqrag.anirudhr.tech" aria-current="page">RAGQRAG</a><a href="https://chatbot.anirudhr.tech">Siteseer</a><a href="https://edu.anirudhr.tech">Lumen</a></span><span class="nb-right"><a class="nb-cv" href="https://anirudhr.me/assets/cv/AnirudhRaju_CV.pdf">CV</a><a class="nb-code" href="https://github.com/itsgeneric/ragqrag" title="Source on GitHub">Code ↗</a></span></nav>
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="#top" aria-label="RAGQRAG home">
@@ -56,6 +76,8 @@
       <div class="hero-cta rise" style="--d:.15s">
         <a class="btn primary" href="#pipelines">See how it works</a>
         <a class="btn" href="#results">Jump to results</a>
+        <a class="btn" href="https://anirudhr.me/research/kg-rag.html">Write-up ↗</a>
+        <a class="btn" href="https://github.com/itsgeneric/ragqrag">Code ↗</a>
       </div>
       <div class="notice rise" style="--d:.2s" role="note">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
@@ -419,7 +441,7 @@ VITE_API_BASE_URL=http://localhost:8000 npm run dev</code></pre>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p>RAGQRAG by <a href="https://anirudhr.me">Anirudh R</a>. More projects at <a href="https://anirudhr.tech">anirudhr.tech</a>.</p>
+    <p>RAGQRAG by <a href="https://anirudhr.me">Anirudh R</a> · <a href="https://anirudhr.me/#publications">Publications</a> · <a href="https://anirudhr.me/assets/cv/AnirudhRaju_CV.pdf">CV</a> · More projects: <a href="https://chatbot.anirudhr.tech">Siteseer</a>, <a href="https://edu.anirudhr.tech">Lumen</a>, <a href="https://anirudhr.tech">all demos</a></p>
     <p class="fine">Archive edition, December 2026. No cookies, no tracking.</p>
   </div>
 </footer>
